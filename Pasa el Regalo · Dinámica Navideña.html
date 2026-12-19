@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07122b">
+<title>Pasa el Regalo · Dinámica Navideña</title>
+<meta name="claude:search" content="Ruleta navideña en texto para la dinámica de pasar el regalo en círculo. Se gira y sale una instrucción como pásalo a la izquierda o a quien tenga ropa roja, en modo de un solo regalo o cada quien con su regalo. Fondo azul navy con nieve, dorado y confeti. Juego de intercambio tipo Secret Santa o papa caliente.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy-950:#050d20;
+  --navy-900:#07122b;
+  --navy-800:#0b1c42;
+  --navy-700:#12295e;
+  --navy-600:#1a3778;
+  --navy-500:#25489a;
+  --ice:#dbe7ff;
+  --text:#eef3ff;
+  --muted:#a9bbe0;
+  --gold:#f2c14e;
+  --gold-2:#ffd877;
+  --gold-ink:#241800;
+  --berry:#e0475b;
+  --pine:#2fa36b;
+  --line:rgba(219,231,255,.14);
+  --card:rgba(18,41,94,.55);
+  --radius:20px;
+  --font-head:'Outfit',system-ui,sans-serif;
+  --font-body:'Work Sans',system-ui,sans-serif;
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:var(--font-body);
+  color:var(--text);
+  background:
+    radial-gradient(1200px 600px at 50% -10%, #1d3f8f 0%, transparent 60%),
+    radial-gradient(900px 500px at 100% 100%, #0f2a66 0%, transparent 60%),
+    var(--navy-900);
+  min-height:100dvh;
+  overflow-x:hidden;
+  -webkit-tap-highlight-color:transparent;
+}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:0}
+.app{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(32px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:16px;min-height:100dvh}
+
+/* Header */
+header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+@media (max-width:480px){.brand p,.mode small{display:none!important}.brand svg{width:36px;height:36px}.tools{gap:6px}.mode{justify-content:flex-start}}
+.brand{display:flex;align-items:center;gap:12px}
+.brand svg{width:44px;height:44px;flex:none}
+.brand h1{font-family:var(--font-head);font-weight:800;font-size:clamp(1.35rem,3.2vw,1.9rem);letter-spacing:-.01em;line-height:1.1}
+.brand h1 span{color:var(--gold)}
+.brand p{color:var(--muted);font-size:.9rem}
+.tools{display:flex;gap:8px}
+
+.icon-btn{
+  width:44px;height:44px;border-radius:12px;border:1px solid var(--line);
+  background:rgba(255,255,255,.04);color:var(--text);display:grid;place-items:center;cursor:pointer;
+  transition:background .2s var(--ease),border-color .2s var(--ease),transform .15s var(--ease);
+}
+.icon-btn:hover{background:rgba(255,255,255,.09);border-color:rgba(219,231,255,.3)}
+.icon-btn:active{transform:scale(.95)}
+.icon-btn svg{width:22px;height:22px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:10px}
+
+/* Mode switch */
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px;border-radius:16px;background:rgba(5,13,32,.55);border:1px solid var(--line)}
+.mode{
+  min-height:56px;border:0;border-radius:12px;background:transparent;color:var(--muted);cursor:pointer;
+  font-family:var(--font-head);font-weight:600;font-size:1rem;display:flex;align-items:center;justify-content:center;gap:10px;padding:8px 12px;text-align:left;
+  transition:background .25s var(--ease),color .25s var(--ease);
+}
+.mode small{display:block;font-family:var(--font-body);font-weight:400;font-size:.78rem;opacity:.85}
+.mode svg{width:24px;height:24px;flex:none}
+.mode[aria-pressed="true"]{background:linear-gradient(180deg,var(--navy-500),var(--navy-600));color:#fff;box-shadow:inset 0 0 0 1px rgba(242,193,78,.45)}
+.mode[aria-pressed="true"] svg{color:var(--gold)}
+
+/* Layout */
+.main{display:grid;grid-template-columns:1fr;gap:16px;flex:1}
+@media (min-width:960px){.main{grid-template-columns:minmax(0,1fr) 320px}}
+
+/* Stage */
+.stage{
+  position:relative;border-radius:28px;padding:22px clamp(16px,3vw,36px) 26px;
+  background:linear-gradient(180deg,rgba(26,55,120,.65),rgba(11,28,66,.75));
+  border:1px solid rgba(242,193,78,.28);
+  box-shadow:0 30px 80px -30px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.08);
+  display:flex;flex-direction:column;gap:18px;overflow:hidden;
+}
+.stage::before{ /* garland */
+  content:"";position:absolute;left:0;right:0;top:0;height:6px;
+  background:repeating-linear-gradient(90deg,var(--gold) 0 18px,var(--berry) 18px 36px,var(--pine) 36px 54px,var(--ice) 54px 72px);
+  opacity:.9;
+}
+.stage-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:rgba(5,13,32,.5);border:1px solid var(--line);font-size:.88rem;color:var(--ice)}
+.pill b{color:var(--gold);font-family:var(--font-head);font-weight:700}
+.kicker{font-family:var(--font-head);text-transform:uppercase;letter-spacing:.14em;font-size:.82rem;color:var(--gold);font-weight:700;text-align:center}
+
+.reel{
+  position:relative;height:clamp(230px,34vh,330px);border-radius:20px;
+  background:linear-gradient(180deg,rgba(5,13,32,.75),rgba(5,13,32,.35) 30%,rgba(5,13,32,.35) 70%,rgba(5,13,32,.75));
+  border:1px solid var(--line);display:grid;grid-template-rows:1fr 2.2fr 1fr;overflow:hidden;
+}
+.reel::before,.reel::after{content:"";position:absolute;left:12px;right:12px;height:2px;background:linear-gradient(90deg,transparent,rgba(242,193,78,.6),transparent)}
+.reel::before{top:22%}
+.reel::after{bottom:22%}
+.line{display:flex;align-items:center;justify-content:center;text-align:center;padding:0 18px;font-family:var(--font-head)}
+.line.ghost{color:rgba(219,231,255,.28);font-size:clamp(.9rem,2vw,1.15rem);font-weight:600;line-height:1.2;}
+.line.ghost{display:flex}
+.line.ghost span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.line.main-line{font-weight:800;font-size:clamp(1.55rem,4.6vw,3.1rem);line-height:1.12;color:#fff;text-wrap:balance;letter-spacing:-.01em}
+.line.main-line.tick{animation:tick .09s linear}
+@keyframes tick{from{transform:translateY(-28%);opacity:.5}to{transform:none;opacity:1}}
+.line.main-line.landed{animation:land .6s var(--ease);color:var(--gold-2);text-shadow:0 0 28px rgba(242,193,78,.35)}
+@keyframes land{0%{transform:scale(.92)}55%{transform:scale(1.05)}100%{transform:scale(1)}}
+.line.main-line.final{color:#fff;text-shadow:0 0 30px rgba(224,71,91,.55)}
+
+.actions{display:grid;grid-template-columns:1fr;gap:10px}
+@media (min-width:560px){.actions{grid-template-columns:1fr auto auto}}
+.btn{
+  min-height:56px;border-radius:16px;border:1px solid var(--line);cursor:pointer;
+  font-family:var(--font-head);font-weight:700;font-size:1.05rem;padding:0 20px;display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  background:rgba(255,255,255,.05);color:var(--text);
+  transition:transform .15s var(--ease),background .2s var(--ease),box-shadow .2s var(--ease),opacity .2s;
+}
+.btn svg{width:22px;height:22px}
+.btn:hover{background:rgba(255,255,255,.1)}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn.primary{
+  min-height:68px;font-size:1.35rem;border:0;color:var(--gold-ink);
+  background:linear-gradient(180deg,var(--gold-2),var(--gold));
+  box-shadow:0 12px 30px -10px rgba(242,193,78,.6), inset 0 -3px 0 rgba(0,0,0,.15);
+}
+.btn.primary:hover{background:linear-gradient(180deg,#ffe193,#f5c95f)}
+.btn.danger{color:#ffd9de;border-color:rgba(224,71,91,.45)}
+.hint{color:var(--muted);font-size:.85rem;text-align:center}
+.hint kbd{font-family:var(--font-body);background:rgba(255,255,255,.08);border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:1px 6px;font-size:.8rem}
+
+/* History */
+.side{border-radius:var(--radius);background:var(--card);border:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:10px;max-height:calc(100dvh - 140px);min-height:200px}
+.side h2{font-family:var(--font-head);font-size:1.05rem;display:flex;justify-content:space-between;align-items:center}
+.side h2 span{color:var(--muted);font-weight:400;font-size:.85rem}
+#history{list-style:none;overflow:auto;display:flex;flex-direction:column;gap:8px;padding-right:4px}
+#history li{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start;padding:10px;border-radius:12px;background:rgba(5,13,32,.45);border:1px solid transparent;font-size:.95rem;line-height:1.35;animation:in .35s var(--ease)}
+#history li:first-child{border-color:rgba(242,193,78,.35)}
+#history li .n{font-family:var(--font-head);font-weight:700;color:var(--gold);text-align:center;background:rgba(242,193,78,.1);border-radius:8px;padding:4px 0}
+#history li.is-final .n{color:#fff;background:var(--berry)}
+@keyframes in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.empty{color:var(--muted);font-size:.92rem;padding:16px 4px;text-align:center}
+
+/* Settings dialog */
+dialog{
+  margin:auto 0 auto auto;height:100dvh;max-height:100dvh;width:min(480px,100vw);max-width:100vw;border:0;
+  background:var(--navy-800);color:var(--text);padding:0;border-left:1px solid var(--line);
+}
+dialog[open]{animation:slide .3s var(--ease)}
+@keyframes slide{from{transform:translateX(30px);opacity:0}to{transform:none;opacity:1}}
+dialog::backdrop{background:rgba(3,8,20,.6);backdrop-filter:blur(3px)}
+.sheet{display:flex;flex-direction:column;height:100%}
+.sheet-head{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--navy-800);z-index:2}
+.sheet-head h2{font-family:var(--font-head);font-size:1.25rem}
+.sheet-body{overflow:auto;padding:8px 18px 40px;display:flex;flex-direction:column;gap:8px}
+.group{padding:16px 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:12px}
+.group:last-child{border-bottom:0}
+.group h3{font-family:var(--font-head);font-size:1.02rem}
+.group .help{color:var(--muted);font-size:.86rem;line-height:1.4;margin-top:-6px}
+
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper input{width:90px;text-align:center}
+input[type=text],input[type=number]{
+  font-size:16px;font-family:var(--font-body);min-height:48px;border-radius:12px;border:1px solid rgba(219,231,255,.22);
+  background:rgba(5,13,32,.6);color:var(--text);padding:0 14px;width:100%;
+}
+input::placeholder{color:#7f92bb}
+input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(242,193,78,.25)}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{
+  min-height:44px;padding:0 14px 0 8px;border-radius:999px;border:1px solid var(--line);background:rgba(5,13,32,.5);color:var(--muted);
+  display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-family:var(--font-body);font-size:.95rem;transition:all .2s var(--ease)
+}
+.chip .sw{width:26px;height:26px;border-radius:50%;border:2px solid rgba(255,255,255,.35);flex:none}
+.chip[aria-pressed="true"]{color:#fff;border-color:var(--gold);background:rgba(242,193,78,.12)}
+.chip[aria-pressed="true"] .sw{box-shadow:0 0 0 2px var(--gold)}
+.chip .x{opacity:.7;margin-left:2px}
+.row-add{display:grid;grid-template-columns:1fr auto;gap:8px}
+.row-add .btn{min-height:48px;font-size:1rem;padding:0 16px}
+
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:6px 0;cursor:pointer}
+.toggle .t-text b{display:block;font-weight:600}
+.toggle .t-text small{color:var(--muted);font-size:.84rem}
+.switch{position:relative;width:52px;height:32px;flex:none}
+.switch input{position:absolute;inset:0;opacity:0;cursor:pointer;margin:0}
+.switch span{position:absolute;inset:0;border-radius:999px;background:rgba(255,255,255,.15);transition:background .2s}
+.switch span::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s var(--ease)}
+.switch input:checked + span{background:var(--pine)}
+.switch input:checked + span::after{transform:translateX(20px)}
+.switch input:focus-visible + span{outline:3px solid var(--gold);outline-offset:2px}
+
+/* Custom instructions with swipe */
+#customList{list-style:none;display:flex;flex-direction:column;gap:8px}
+.swipe{position:relative;border-radius:12px;overflow:hidden;background:var(--berry)}
+.swipe .bg{position:absolute;inset:0;display:flex;justify-content:flex-end;align-items:center;padding-right:18px;color:#fff;font-weight:600;font-size:.9rem;gap:6px}
+.swipe .bg svg{width:18px;height:18px}
+.swipe .fg{position:relative;display:grid;grid-template-columns:1fr 44px;align-items:center;gap:6px;background:var(--navy-700);padding:6px 6px 6px 14px;min-height:56px;touch-action:pan-y;transition:transform .25s var(--ease)}
+.swipe .fg.dragging{transition:none}
+.swipe .fg p{font-size:.95rem;line-height:1.35}
+
+details.all{background:rgba(5,13,32,.4);border-radius:12px;border:1px solid var(--line)}
+details.all summary{cursor:pointer;min-height:48px;display:flex;align-items:center;padding:0 14px;font-weight:600}
+details.all ol{padding:4px 14px 14px 34px;display:flex;flex-direction:column;gap:6px;font-size:.92rem;color:var(--ice)}
+details.all li::marker{color:var(--gold)}
+details.all .cat{color:var(--gold);font-family:var(--font-head);font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;list-style:none;margin:10px 0 2px -20px}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;background:var(--navy-600);border:1px solid var(--gold);color:#fff;padding:12px 18px;border-radius:12px;z-index:10;transition:all .3s var(--ease);pointer-events:none;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Presentation mode (fullscreen) */
+body.present .side,body.present .hint{display:none}
+body.present .main{grid-template-columns:1fr}
+body.present .reel{height:clamp(300px,52vh,560px)}
+body.present .line.main-line{font-size:clamp(2rem,6vw,4.4rem)}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<div class="app">
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 48 48" aria-hidden="true">
+        <path d="M24 4l2.4 4.9 5.4.8-3.9 3.8.9 5.4L24 16.4l-4.8 2.5.9-5.4-3.9-3.8 5.4-.8z" fill="#f2c14e"/>
+        <path d="M24 17l-9 11h5l-8 9h24l-8-9h5z" fill="#2fa36b"/>
+        <rect x="21" y="37" width="6" height="6" rx="1" fill="#a9bbe0"/>
+        <circle cx="20" cy="29" r="1.6" fill="#e0475b"/><circle cx="28" cy="33" r="1.6" fill="#f2c14e"/><circle cx="23" cy="25" r="1.4" fill="#dbe7ff"/>
+      </svg>
+      <div>
+        <h1>Pasa el <span>Regalo</span></h1>
+        <p>Dinámica navideña en círculo</p>
+      </div>
+    </div>
+    <div class="tools">
+      <button class="icon-btn" id="soundBtn" aria-label="Silenciar sonido" title="Sonido">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4z"/><path id="soundWaves" d="M15.5 8.5a5 5 0 010 7M19 5a10 10 0 010 14"/></svg>
+      </button>
+      <button class="icon-btn" id="fsBtn" aria-label="Pantalla completa" title="Pantalla completa">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 00-2 2v3M21 8V5a2 2 0 00-2-2h-3M3 16v3a2 2 0 002 2h3M16 21h3a2 2 0 002-2v-3"/></svg>
+      </button>
+      <button class="icon-btn" id="setBtn" aria-label="Configurar dinámica" title="Configurar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="modes" role="group" aria-label="Tipo de dinámica">
+    <button class="mode" data-mode="A" aria-pressed="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="13" rx="1"/><path d="M12 8v13M3 12h18M12 8S10.5 3 7.5 3a2.5 2.5 0 000 5H12zM12 8s1.5-5 4.5-5a2.5 2.5 0 010 5H12z"/></svg>
+      <span>A · Un solo regalo<small>Un regalo pasa por todo el círculo</small></span>
+    </button>
+    <button class="mode" data-mode="B" aria-pressed="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="11" width="9" height="10" rx="1"/><rect x="13" y="7" width="9" height="14" rx="1"/><path d="M6.5 11v10M17.5 7v14M2 15h9M13 12h9"/></svg>
+      <span>B · Cada quien con su regalo<small>Todos pasan su regalo a la vez</small></span>
+    </button>
+  </div>
+
+  <div class="main">
+    <section class="stage" aria-label="Ruleta">
+      <div class="stage-top">
+        <span class="pill" id="turnPill">Pase <b id="turnNum">0</b><span id="turnOf"> de 15</span></span>
+        <span class="pill" id="modePill">Modo A · un solo regalo</span>
+      </div>
+      <div class="kicker" id="kicker">Quien tiene el regalo</div>
+      <div class="reel" aria-live="polite" aria-atomic="true">
+        <div class="line ghost" aria-hidden="true"><span id="lineUp">&nbsp;</span></div>
+        <div class="line main-line" id="lineMain">Formen el círculo y presionen Girar</div>
+        <div class="line ghost" aria-hidden="true"><span id="lineDown">&nbsp;</span></div>
+      </div>
+      <div class="actions">
+        <button class="btn primary" id="spinBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 11-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
+          <span id="spinLabel">Girar</span>
+        </button>
+        <button class="btn" id="openBtn" title="Terminar ya y abrir">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12v9H4v-9M2 7h20v5H2zM12 21V7"/></svg>
+          Abrir ya
+        </button>
+        <button class="btn danger" id="resetBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 103-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+          Reiniciar
+        </button>
+      </div>
+      <p class="hint">Atajo: <kbd>Espacio</kbd> o <kbd>Enter</kbd> para girar · <kbd>F</kbd> pantalla completa</p>
+    </section>
+
+    <aside class="side" aria-label="Historial">
+      <h2>Historial <span id="histCount">0 pases</span></h2>
+      <ol id="history"></ol>
+      <p class="empty" id="histEmpty">Aquí aparecerá cada instrucción que salga.</p>
+    </aside>
+  </div>
+</div>
+
+<dialog id="settings" aria-labelledby="setTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="setTitle">Configurar dinámica</h2>
+      <button class="icon-btn" id="closeSet" aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="sheet-body">
+
+      <div class="group">
+        <h3>Cantidad de pases</h3>
+        <p class="help">Al llegar a este número, la ruleta da la instrucción final de abrir el regalo. Pon 0 para jugar sin límite y terminar con "Abrir ya".</p>
+        <div class="stepper">
+          <button class="icon-btn" id="rMinus" aria-label="Menos pases"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+          <label class="sr-only" for="rounds">Cantidad de pases</label>
+          <input type="number" id="rounds" inputmode="numeric" pattern="[0-9]*" min="0" max="99" enterkeyhint="next">
+          <button class="icon-btn" id="rPlus" aria-label="Más pases"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+        </div>
+      </div>
+
+      <div class="group">
+        <h3>Colores de ropa presentes</h3>
+        <p class="help">Marca solo los colores que realmente lleva la gente hoy. La ruleta los usará en "pásalo a quien tenga ropa ...".</p>
+        <div class="chips" id="colorChips"></div>
+        <div class="row-add">
+          <label class="sr-only" for="newColor">Agregar otro color</label>
+          <input type="text" id="newColor" placeholder="Otro color (ej. turquesa)" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" list="colorSuggest">
+          <datalist id="colorSuggest"><option value="Turquesa"><option value="Mostaza"><option value="Verde menta"><option value="Azul marino"><option value="Coral"><option value="Lila"><option value="A cuadros"><option value="A rayas"><option value="Con estampado navideño"></datalist>
+          <button class="btn" id="addColor">Agregar</button>
+        </div>
+      </div>
+
+      <div class="group">
+        <h3>Tipos de instrucciones</h3>
+        <div id="catToggles"></div>
+      </div>
+
+      <div class="group">
+        <h3>Mis instrucciones</h3>
+        <p class="help">Escríbelas como si le hablaras a una persona ("Pásalo a ..."). Se usan igual en ambos modos. Desliza a la izquierda para borrar.</p>
+        <div class="row-add">
+          <label class="sr-only" for="newCustom">Nueva instrucción</label>
+          <input type="text" id="newCustom" placeholder="Ej. Pásalo a quien dirige la alabanza" autocomplete="off" autocapitalize="sentences" enterkeyhint="done">
+          <button class="btn" id="addCustom">Agregar</button>
+        </div>
+        <ul id="customList"></ul>
+      </div>
+
+      <div class="group">
+        <details class="all" id="allDetails">
+          <summary>Ver todas las instrucciones activas (<span id="poolCount">0</span>)</summary>
+          <ol id="poolList"></ol>
+        </details>
+      </div>
+
+    </div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* ---------- Datos ---------- */
+const CATS = {
+  dir:   {name:'Direcciones', desc:'Izquierda, derecha, enfrente, saltos'},
+  gente: {name:'Damas, varones y edades', desc:'Primera dama, primer varón, más joven...'},
+  color: {name:'Colores de ropa', desc:'Usa los colores marcados arriba'},
+  look:  {name:'Apariencia', desc:'Lentes, reloj, zapatos, accesorios'},
+  datos: {name:'Datos curiosos', desc:'Cumpleaños, mascotas, quién llegó primero'},
+  retos: {name:'Mini retos', desc:'Agradecer, abrazar, cantar antes de pasar'},
+  custom:{name:'Mis instrucciones', desc:'Las que agregues tú'}
+};
+
+// s = un solo regalo (tú) · p = cada quien con su regalo (ustedes)
+const INSTR = [
+  // Direcciones
+  {c:'dir', s:'Pásalo a tu izquierda', p:'Pasen el regalo a su izquierda'},
+  {c:'dir', s:'Pásalo a tu derecha', p:'Pasen el regalo a su derecha'},
+  {c:'dir', s:'Pásalo {n} lugares a la derecha', p:'Pasen el regalo {n} lugares a la derecha'},
+  {c:'dir', s:'Pásalo {n} lugares a la izquierda', p:'Pasen el regalo {n} lugares a la izquierda'},
+  {c:'dir', s:'Llévaselo a la persona que tienes enfrente', p:'Crucen el círculo: denle el regalo a quien tienen enfrente'},
+  {c:'dir', s:'Devuélveselo a la persona que comenzó', p:'Devuelvan cada regalo a la persona que lo trajo'},
+  {c:'dir', s:'Pásalo dos a la izquierda y luego uno a la derecha', p:'Pasen el regalo dos a la izquierda y luego uno a la derecha'},
+  {c:'dir', s:'Te salvaste: quédatelo esta ronda', p:'Nadie se mueve: quédense con el regalo que tienen'},
+  {c:'dir', s:'Pásalo por detrás de tu espalda hacia la derecha', p:'Pasen el regalo por detrás de la espalda hacia la derecha'},
+  {c:'dir', s:'Todos de pie, den una vuelta, y tú pásalo a la izquierda', p:'Todos de pie, den una vuelta completa y pasen el regalo a la izquierda'},
+  {c:'dir', s:'Pásalo a la derecha usando solo la mano izquierda', p:'Pasen el regalo a la derecha usando solo la mano izquierda'},
+  // Damas, varones, edades
+  {c:'gente', s:'Pásalo a la primera dama a tu izquierda', p:'Pasen el regalo a la primera dama a su izquierda'},
+  {c:'gente', s:'Pásalo a la primera dama a tu derecha', p:'Pasen el regalo a la primera dama a su derecha'},
+  {c:'gente', s:'Pásalo al primer varón a tu derecha', p:'Pasen el regalo al primer varón a su derecha'},
+  {c:'gente', s:'Pásalo al primer varón a tu izquierda', p:'Pasen el regalo al primer varón a su izquierda'},
+  {c:'gente', s:'Pásalo a la persona más joven del círculo', p:'Pasen el regalo al más joven de sus dos vecinos'},
+  {c:'gente', s:'Pásalo a la persona de mayor edad del círculo', p:'Pasen el regalo al mayor de sus dos vecinos'},
+  {c:'gente', s:'Pásalo a quien tenga el nombre más largo', p:'Pasen el regalo al vecino con el nombre más largo'},
+  {c:'gente', s:'Pásalo a quien tenga un nombre con la misma inicial que el tuyo (si no hay, a la izquierda)', p:'Pasen el regalo a alguien con la misma inicial que ustedes (si no hay, a la izquierda)'},
+  // Colores (se repite para darle peso)
+  {c:'color', s:'Pásalo a quien tenga ropa {color}', p:'Pasen el regalo a quien tenga ropa {color}'},
+  {c:'color', s:'Pásalo a la persona más cercana con algo {color}', p:'Pasen el regalo a la persona más cercana con algo {color}'},
+  {c:'color', s:'Pásalo a quien tenga ropa {color}', p:'Pasen el regalo a quien tenga ropa {color}'},
+  // Apariencia
+  {c:'look', s:'Pásalo a quien tenga lentes', p:'Pasen el regalo a quien tenga lentes'},
+  {c:'look', s:'Pásalo a quien lleve algo navideño puesto', p:'Pasen el regalo a quien lleve algo navideño puesto'},
+  {c:'look', s:'Pásalo a quien tenga reloj', p:'Pasen el regalo a quien tenga reloj'},
+  {c:'look', s:'Pásalo a quien tenga zapatos o tenis blancos', p:'Pasen el regalo a quien tenga zapatos o tenis blancos'},
+  {c:'look', s:'Pásalo a quien tenga anillo o pulsera', p:'Pasen el regalo a quien tenga anillo o pulsera'},
+  {c:'look', s:'Pásalo a quien tenga camisa con botones', p:'Pasen el regalo a quien tenga camisa con botones'},
+  {c:'look', s:'Pásalo a tu vecino con el cabello más largo', p:'Pasen el regalo al vecino con el cabello más largo'},
+  {c:'look', s:'Pásalo a quien tenga el celular en la mano', p:'Pasen el regalo a quien tenga el celular en la mano'},
+  // Datos curiosos
+  {c:'datos', s:'Pásalo a quien cumpla años en diciembre (si no hay, a la derecha)', p:'Pasen el regalo a quien cumpla años en diciembre (si no hay, a la derecha)'},
+  {c:'datos', s:'Pásalo a quien tenga el cumpleaños más cerca', p:'Pasen el regalo a quien tenga el cumpleaños más cerca'},
+  {c:'datos', s:'Pásalo a quien tenga mascota', p:'Pasen el regalo a quien tenga mascota'},
+  {c:'datos', s:'Pásalo a una mamá o un papá', p:'Pasen el regalo a una mamá o un papá'},
+  {c:'datos', s:'Pásalo a quien tenga más hermanos', p:'Pasen el regalo a quien tenga más hermanos'},
+  {c:'datos', s:'Pásalo a quien vino de más lejos hoy', p:'Pasen el regalo a quien vino de más lejos hoy'},
+  {c:'datos', s:'Pásalo a quien llegó primero hoy', p:'Pasen el regalo a quien llegó primero hoy'},
+  {c:'datos', s:'Pásalo a quien lleve más tiempo en el grupo', p:'Pasen el regalo a quien lleve más tiempo en el grupo'},
+  {c:'datos', s:'Pásalo a alguien que todavía no hayas saludado hoy', p:'Pasen el regalo a alguien que todavía no hayan saludado hoy'},
+  {c:'datos', s:'Pásalo a quien esté sonriendo más ahorita', p:'Pasen el regalo a quien esté sonriendo más ahorita'},
+  // Mini retos
+  {c:'retos', s:'Di algo que agradeces de este año y pásalo a la derecha', p:'Cada uno diga algo que agradece de este año y pase el regalo a la derecha'},
+  {c:'retos', s:'Dale un abrazo a tu vecino de la derecha y entrégale el regalo', p:'Abracen a su vecino de la derecha y entréguenle el regalo'},
+  {c:'retos', s:'Dile un buen deseo a la persona de tu izquierda y dáselo', p:'Díganle un buen deseo a su vecino de la izquierda y denle el regalo'},
+  {c:'retos', s:'Canta un pedacito de un villancico y pásalo a la izquierda', p:'Canten juntos un pedacito de un villancico y pasen el regalo a la izquierda'},
+  {c:'retos', s:'Se lo lleva quien grite primero "¡Feliz Navidad!"', p:'Pasen el regalo a quien grite primero "¡Feliz Navidad!"'},
+  {c:'retos', s:'Cuenta en voz alta mientras lo pasas 5 lugares a la derecha', p:'Cuenten en voz alta mientras pasan el regalo 5 lugares a la derecha'}
+];
+
+const COLORS = [
+  ['Blanca','#ffffff'],['Roja','#d7263d'],['Verde','#1f9d55'],['Azul','#2563eb'],['Negra','#111111'],
+  ['Gris','#8a94a6'],['Amarilla','#f5c518'],['Rosada','#f472b6'],['Morada','#7c3aed'],['Café','#7a4a2a'],
+  ['Beige','#d8c3a5'],['Celeste','#7dd3fc'],['Anaranjada','#f97316'],['Vino','#7b1e3a'],['Dorada','#d4af37'],['Plateada','#c0c7d1']
+];
+
+const FINAL = {
+  s:'¡Se acabó! El regalo es tuyo: ábrelo frente a todos',
+  p:'¡Se acabó! Abran el regalo que tienen en la mano'
+};
+
+/* ---------- Estado ---------- */
+const KEY = 'pasa-regalo-v1';
+const defaults = {
+  mode:'A', rounds:15, sound:true,
+  cats:{dir:true,gente:true,color:true,look:true,datos:true,retos:true,custom:true},
+  colors:['Blanca','Roja','Verde','Negra','Azul'], extraColors:[], custom:[]
+};
+let state = load();
+let turn = 0, spinning = false, finished = false, bag = [], current = null, lastKey = null;
+
+function load(){
+  try{ const raw = localStorage.getItem(KEY); if(raw){ const s = JSON.parse(raw); return {...defaults, ...s, cats:{...defaults.cats, ...(s.cats||{})}}; } }catch(e){}
+  return structuredClone(defaults);
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+
+/* ---------- Utilidades ---------- */
+const $ = s => document.querySelector(s);
+const rand = a => a[Math.floor(Math.random()*a.length)];
+const randInt = (a,b) => a + Math.floor(Math.random()*(b-a+1));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),2200); }
+function activeColors(){ return [...state.colors, ...state.extraColors.filter(c=>state.colors.includes(c))]; }
+
+function buildPool(){
+  const cols = activeColors();
+  const pool = INSTR.filter(i => state.cats[i.c] && (i.c!=='color' || cols.length));
+  if(state.cats.custom) state.custom.forEach(t => pool.push({c:'custom', s:t, p:t}));
+  return pool;
+}
+function resolve(item){ // fija número y color para esta salida
+  return {item, n:randInt(2,6), color:(activeColors().length? rand(activeColors()) : '')};
+}
+function textOf(r, mode=state.mode){
+  if(r.final) return FINAL[mode==='A'?'s':'p'];
+  return r.item[mode==='A'?'s':'p'].replace('{n}', r.n).replace('{color}', r.color.toLowerCase());
+}
+function nextFromBag(pool){
+  const keys = pool.map(i => i.c + '|' + i.s);
+  bag = bag.filter(k => keys.includes(k));
+  if(!bag.length){
+    bag = [...keys].sort(()=>Math.random()-.5);
+    if(bag.length>1 && bag[bag.length-1]===lastKey) bag.unshift(bag.pop());
+  }
+  const k = bag.pop(); lastKey = k;
+  return pool[keys.indexOf(k)];
+}
+
+/* ---------- Sonido ---------- */
+let actx;
+function audio(){ if(!actx){ try{ actx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } return actx; }
+function tone(freq, dur, type='sine', vol=.12, when=0){
+  if(!state.sound) return; const a = audio(); if(!a) return;
+  const t = a.currentTime + when, o = a.createOscillator(), g = a.createGain();
+  o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t+dur);
+  o.connect(g).connect(a.destination); o.start(t); o.stop(t+dur+.02);
+}
+const tick = () => tone(1400, .04, 'square', .05);
+function chime(final){
+  const notes = final ? [784,988,1175,1568] : [988,1319];
+  notes.forEach((f,i)=>{ tone(f, .9, 'sine', .14, i*.11); tone(f*2, .5, 'triangle', .03, i*.11); });
+}
+
+/* ---------- Render ---------- */
+const lineMain = $('#lineMain'), lineUp = $('#lineUp'), lineDown = $('#lineDown');
+function setMain(text, cls){
+  lineMain.classList.remove('tick','landed','final');
+  void lineMain.offsetWidth;
+  lineMain.textContent = text;
+  if(cls) cls.split(' ').forEach(c=>lineMain.classList.add(c));
+}
+function renderMode(){
+  document.querySelectorAll('.mode').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode===state.mode));
+  $('#kicker').textContent = state.mode==='A' ? 'Quien tiene el regalo' : 'Todos, cada quien con su regalo';
+  $('#modePill').textContent = state.mode==='A' ? 'Modo A · un solo regalo' : 'Modo B · cada quien con su regalo';
+  if(current && !spinning) setMain(textOf(current), current.final ? 'final' : '');
+  renderHistory(); renderPoolList();
+}
+function renderTurn(){
+  $('#turnNum').textContent = Math.min(turn, state.rounds || turn);
+  $('#turnOf').textContent = state.rounds ? ` de ${state.rounds}` : '';
+  $('#spinLabel').textContent = finished ? 'Nueva partida' : 'Girar';
+}
+let history = [];
+function renderHistory(){
+  const ol = $('#history'); ol.innerHTML = '';
+  [...history].reverse().forEach(h => {
+    const li = document.createElement('li'); if(h.final) li.className='is-final';
+    li.innerHTML = `<span class="n">${h.final ? '★' : h.turn}</span><span></span>`;
+    li.lastChild.textContent = textOf(h);
+    ol.appendChild(li);
+  });
+  const passes = history.filter(h=>!h.final).length;
+  $('#histCount').textContent = passes + (passes===1?' pase':' pases');
+  $('#histEmpty').hidden = history.length>0;
+}
+
+/* ---------- Ruleta ---------- */
+async function spin(){
+  if(spinning) return;
+  if(finished){ reset(); return; }
+  const pool = buildPool();
+  if(!pool.length){ toast('Activa al menos un tipo de instrucción'); openSettings(); return; }
+  audio(); spinning = true; $('#spinBtn').disabled = true; $('#openBtn').disabled = true;
+
+  turn++;
+  const isFinal = state.rounds>0 && turn>state.rounds;
+  const chosen = isFinal ? {final:true} : resolve(nextFromBag(pool));
+
+  const steps = reduced ? 6 : 26;
+  for(let i=0;i<steps;i++){
+    const r = resolve(rand(pool));
+    lineUp.textContent = textOf(resolve(rand(pool)));
+    lineDown.textContent = textOf(resolve(rand(pool)));
+    setMain(textOf(r), 'tick'); tick();
+    const p = i/steps;
+    await sleep(reduced ? 90 : 38 + 260*p*p*p);
+  }
+  await land(chosen, isFinal);
+}
+async function land(chosen, isFinal){
+  lineUp.innerHTML = '&nbsp;'; lineDown.innerHTML = '&nbsp;';
+  current = chosen;
+  if(isFinal){ finished = true; turn = state.rounds || turn; }
+  setMain(textOf(chosen), isFinal ? 'landed final' : 'landed');
+  chime(isFinal); burst(isFinal ? 140 : 50);
+  history.push({...chosen, turn});
+  renderHistory(); renderTurn();
+  spinning = false; $('#spinBtn').disabled = false; $('#openBtn').disabled = finished;
+  if(navigator.vibrate) navigator.vibrate(isFinal ? [60,40,120] : 30);
+}
+async function openNow(){
+  if(spinning || finished) return;
+  spinning = true; await land({final:true}, true);
+}
+function reset(){
+  turn = 0; finished = false; current = null; history = []; bag = []; lastKey = null;
+  setMain('Formen el círculo y presionen Girar');
+  lineUp.innerHTML = '&nbsp;'; lineDown.innerHTML = '&nbsp;';
+  $('#openBtn').disabled = false;
+  renderHistory(); renderTurn();
+}
+
+/* ---------- Configuración ---------- */
+const dlg = $('#settings');
+function openSettings(){ renderSettings(); dlg.showModal(); }
+function renderSettings(){
+  $('#rounds').value = state.rounds;
+  // colores
+  const wrap = $('#colorChips'); wrap.innerHTML = '';
+  const all = [...COLORS, ...state.extraColors.map(c=>[c,null])];
+  all.forEach(([name,hex]) => {
+    const b = document.createElement('button');
+    b.type='button'; b.className='chip'; b.setAttribute('aria-pressed', state.colors.includes(name));
+    const sw = hex ? `<span class="sw" style="background:${hex}"></span>` :
+      `<span class="sw" style="background:conic-gradient(#f2c14e,#e0475b,#2fa36b,#25489a,#f2c14e)"></span>`;
+    b.innerHTML = sw + `<span></span>` + (hex ? '' : `<span class="x" aria-hidden="true">×</span>`);
+    b.children[1].textContent = name;
+    b.addEventListener('click', e => {
+      if(!hex && e.target.classList.contains('x')){
+        state.extraColors = state.extraColors.filter(c=>c!==name);
+        state.colors = state.colors.filter(c=>c!==name);
+      } else {
+        state.colors = state.colors.includes(name) ? state.colors.filter(c=>c!==name) : [...state.colors, name];
+      }
+      save(); renderSettings();
+    });
+    if(!hex) b.setAttribute('aria-label', name + ' (toca la × para quitarlo)');
+    wrap.appendChild(b);
+  });
+  // categorías
+  const ct = $('#catToggles'); ct.innerHTML = '';
+  Object.entries(CATS).forEach(([k,v]) => {
+    const count = k==='custom' ? state.custom.length : INSTR.filter(i=>i.c===k).length;
+    const lab = document.createElement('label'); lab.className='toggle';
+    lab.innerHTML = `<span class="t-text"><b></b><small></small></span><span class="switch"><input type="checkbox" ${state.cats[k]?'checked':''}><span></span></span>`;
+    lab.querySelector('b').textContent = v.name;
+    lab.querySelector('small').textContent = k==='color' ? `${v.desc} · ${state.colors.length} colores` : `${v.desc} · ${count}`;
+    lab.querySelector('input').addEventListener('change', e => { state.cats[k] = e.target.checked; save(); renderPoolList(); });
+    ct.appendChild(lab);
+  });
+  renderCustom(); renderPoolList();
+}
+function addColor(){
+  const inp = $('#newColor'); let v = inp.value.trim(); if(!v) return;
+  v = v.charAt(0).toUpperCase() + v.slice(1);
+  const exists = [...COLORS.map(c=>c[0]), ...state.extraColors].find(c => c.toLowerCase()===v.toLowerCase());
+  if(exists){ if(!state.colors.includes(exists)) state.colors.push(exists); }
+  else { state.extraColors.push(v); state.colors.push(v); }
+  inp.value=''; save(); renderSettings(); inp.focus();
+}
+function addCustom(){
+  const inp = $('#newCustom'); const v = inp.value.trim(); if(!v) return;
+  state.custom.push(v.charAt(0).toUpperCase()+v.slice(1)); inp.value=''; save(); renderSettings(); inp.focus();
+}
+function renderCustom(){
+  const ul = $('#customList'); ul.innerHTML='';
+  state.custom.forEach((t,idx) => {
+    const li = document.createElement('li'); li.className='swipe';
+    li.innerHTML = `<div class="bg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>Eliminar</div>
+      <div class="fg"><p></p><button class="icon-btn" aria-label="Eliminar instrucción"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></button></div>`;
+    li.querySelector('p').textContent = t;
+    const del = () => { state.custom.splice(idx,1); save(); renderSettings(); };
+    li.querySelector('button').addEventListener('click', del);
+    // swipe izquierda para borrar
+    const fg = li.querySelector('.fg'); let x0=null, dx=0;
+    fg.addEventListener('pointerdown', e => { if(e.target.closest('button')) return; x0=e.clientX; dx=0; fg.classList.add('dragging'); fg.setPointerCapture(e.pointerId); });
+    fg.addEventListener('pointermove', e => { if(x0===null) return; dx=Math.min(0,e.clientX-x0); fg.style.transform=`translateX(${dx}px)`; });
+    const end = () => { if(x0===null) return; fg.classList.remove('dragging'); x0=null;
+      if(dx < -110){ fg.style.transform='translateX(-110%)'; setTimeout(del,220); } else fg.style.transform=''; };
+    fg.addEventListener('pointerup', end); fg.addEventListener('pointercancel', end);
+    ul.appendChild(li);
+  });
+}
+function renderPoolList(){
+  const pool = buildPool(); $('#poolCount').textContent = pool.length;
+  const ol = $('#poolList'); ol.innerHTML=''; let last='';
+  pool.forEach(i => {
+    if(i.c!==last){ const h=document.createElement('li'); h.className='cat'; h.textContent=CATS[i.c].name; ol.appendChild(h); last=i.c; }
+    const li=document.createElement('li');
+    li.textContent = i[state.mode==='A'?'s':'p'].replace('{n}','N').replace('{color}','[color]');
+    ol.appendChild(li);
+  });
+}
+
+/* ---------- Eventos ---------- */
+document.querySelectorAll('.mode').forEach(b => b.addEventListener('click', () => { state.mode=b.dataset.mode; save(); renderMode(); }));
+$('#spinBtn').addEventListener('click', spin);
+$('#openBtn').addEventListener('click', openNow);
+$('#resetBtn').addEventListener('click', () => { if(!history.length || confirmReset()) reset(); });
+function confirmReset(){ // confirmación sin diálogo bloqueante
+  const b=$('#resetBtn');
+  if(b.dataset.armed){ delete b.dataset.armed; b.lastChild.textContent=' Reiniciar'; return true; }
+  b.dataset.armed='1'; b.lastChild.textContent=' ¿Seguro?';
+  setTimeout(()=>{ delete b.dataset.armed; b.lastChild.textContent=' Reiniciar'; },2500);
+  return false;
+}
+$('#setBtn').addEventListener('click', openSettings);
+$('#closeSet').addEventListener('click', () => dlg.close());
+dlg.addEventListener('click', e => { if(e.target===dlg) dlg.close(); });
+dlg.addEventListener('close', () => { renderTurn(); });
+$('#rounds').addEventListener('input', e => { state.rounds = Math.max(0, Math.min(99, parseInt(e.target.value)||0)); save(); });
+$('#rMinus').addEventListener('click', () => { state.rounds=Math.max(0,state.rounds-1); $('#rounds').value=state.rounds; save(); });
+$('#rPlus').addEventListener('click', () => { state.rounds=Math.min(99,state.rounds+1); $('#rounds').value=state.rounds; save(); });
+$('#addColor').addEventListener('click', addColor);
+$('#newColor').addEventListener('keydown', e => { if(e.key==='Enter'){ e.preventDefault(); addColor(); } });
+$('#addCustom').addEventListener('click', addCustom);
+$('#newCustom').addEventListener('keydown', e => { if(e.key==='Enter'){ e.preventDefault(); addCustom(); } });
+
+function renderSound(){
+  $('#soundWaves').style.display = state.sound ? '' : 'none';
+  $('#soundBtn').setAttribute('aria-label', state.sound ? 'Silenciar sonido' : 'Activar sonido');
+}
+$('#soundBtn').addEventListener('click', () => { state.sound=!state.sound; save(); renderSound(); });
+
+function toggleFs(){
+  const d = document;
+  if(!d.fullscreenElement){ (d.documentElement.requestFullscreen?.() || Promise.resolve()).catch(()=>{}); }
+  else d.exitFullscreen?.();
+}
+document.addEventListener('fullscreenchange', () => document.body.classList.toggle('present', !!document.fullscreenElement));
+$('#fsBtn').addEventListener('click', toggleFs);
+
+document.addEventListener('keydown', e => {
+  if(dlg.open || e.target.closest('input,textarea,button,summary')) {
+    if(!(e.target.id==='spinBtn')) return;
+  }
+  if(e.key===' ' || e.key==='Enter'){ e.preventDefault(); spin(); }
+  else if(e.key==='f' || e.key==='F'){ toggleFs(); }
+});
+
+/* ---------- Nieve y destellos ---------- */
+const cv = $('#snow'), cx = cv.getContext('2d');
+let W, H, flakes = [], sparks = [];
+function size(){ const dpr = Math.min(2, devicePixelRatio||1); W=innerWidth; H=innerHeight; cv.width=W*dpr; cv.height=H*dpr; cx.setTransform(dpr,0,0,dpr,0,0); }
+size(); addEventListener('resize', size);
+const N = reduced ? 0 : Math.round(Math.min(110, W/12));
+for(let i=0;i<N;i++) flakes.push({x:Math.random()*W, y:Math.random()*H, r:Math.random()*2.2+.6, s:Math.random()*.6+.25, d:Math.random()*Math.PI*2});
+function burst(n){
+  if(reduced) return;
+  const cols=['#f2c14e','#ffd877','#ffffff','#e0475b','#2fa36b','#dbe7ff'];
+  const r = $('.reel').getBoundingClientRect();
+  for(let i=0;i<n;i++){
+    const a=Math.random()*Math.PI*2, v=Math.random()*7+3;
+    sparks.push({x:r.left+r.width/2, y:r.top+r.height/2, vx:Math.cos(a)*v, vy:Math.sin(a)*v-3, life:1, c:rand(cols), s:Math.random()*4+2, rot:Math.random()*6});
+  }
+}
+function frame(){
+  cx.clearRect(0,0,W,H);
+  cx.fillStyle='rgba(255,255,255,.8)';
+  for(const f of flakes){
+    f.y+=f.s; f.d+=.01; f.x+=Math.sin(f.d)*.35;
+    if(f.y>H+5){ f.y=-5; f.x=Math.random()*W; }
+    cx.globalAlpha=.35+f.r/5; cx.beginPath(); cx.arc(f.x,f.y,f.r,0,Math.PI*2); cx.fill();
+  }
+  cx.globalAlpha=1;
+  sparks = sparks.filter(p => p.life>0);
+  for(const p of sparks){
+    p.x+=p.vx; p.y+=p.vy; p.vy+=.18; p.vx*=.985; p.life-=.012; p.rot+=.2;
+    cx.save(); cx.globalAlpha=Math.max(0,p.life); cx.translate(p.x,p.y); cx.rotate(p.rot);
+    cx.fillStyle=p.c; cx.fillRect(-p.s/2,-p.s/2,p.s,p.s*1.6); cx.restore();
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* ---------- Inicio ---------- */
+if(!document.documentElement.requestFullscreen){ $('#fsBtn').hidden=true; document.querySelector('.hint').innerHTML='Atajo: <kbd>Espacio</kbd> o <kbd>Enter</kbd> para girar'; }
+renderMode(); renderTurn(); renderSound(); renderHistory();
+</script>
+</body>
+</html>
